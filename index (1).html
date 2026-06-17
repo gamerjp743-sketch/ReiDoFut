@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRASFOOT 2026 - World Manager Edition</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-panel: #111827;
+            --bg-input: #1f2937;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --accent-blue: #3b82f6;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- SETUP SCREEN --- */
+        #setup-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .setup-card {
+            background-color: var(--bg-panel);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .setup-card h1 {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .setup-card h1 span {
+            color: #fff;
+            background: var(--accent-blue);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            vertical-align: super;
+            margin-left: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Botão de mudar nome que substitui o input travado */
+        .btn-dice {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* GRID DE CLUBES - TOQUE DIRETO */
+        .team-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .team-card-btn {
+            background-color: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .team-card-btn:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .team-card-btn.selected {
+            border-color: var(--primary);
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+        }
+
+        .team-card-btn span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        /* --- GAME SCREEN --- */
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--bg-panel);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hud-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+        }
+
+        .hud-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .hud-value {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        sidebar {
+            display: flex;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px 5px;
+            color: var(--text-muted);
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-btn.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: var(--bg-dark);
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+            text-align: left;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        .my-team-row {
+            background-color: rgba(16, 185, 129, 0.1);
+            font-weight: bold;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .match-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        .match-team { width: 40%; }
+        .match-score {
+            width: 20%;
+            text-align: center;
+            font-weight: bold;
+            background: var(--bg-input);
+            padding: 3px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen">
+        <div class="setup-card">
+            <h1>Brasfoot <span>2026</span></h1>
+            <p class="subtitle">World Manager Edition (Edição Especial Spck Mobile)</p>
+            
+            <div class="form-group">
+                <label>Nome do Treinador (Toque para mudar)</label>
+                <button class="btn-dice" id="btn-change-name">
+                    <span id="txt-manager-name">Vanderlei Luxemburgo</span>
+                    <span>🎲</span>
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label>Selecione seu Time (Toque Direto)</label>
+                <div class="team-grid" id="team-buttons-container">
+                    </div>
+            </div>
+
+            <button class="btn-start" id="btn-start-game">Iniciar Carreira</button>
+        </div>
+    </div>
+
+    <div id="game-screen">
+        <header>
+            <h2 id="hud-team-name" style="font-size: 18px; color: var(--primary);">Nome do Time</h2>
+            <div class="hud-info">
+                <div class="hud-item">
+                    <span class="hud-label">Finanças</span>
+                    <span class="hud-value" id="hud-money" style="color: #10b981;">R$ --</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Rodada</span>
+                    <span class="hud-value" id="hud-round">1 / 7</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <sidebar>
+                <button class="nav-btn active" id="nav-classificacao">Tabela</button>
+                <button class="nav-btn" id="nav-jogos">Jogos</button>
+                <button class="nav-btn" id="nav-elenco">Elenco</button>
+            </sidebar>
+
+            <main class="content-area">
+                <div id="tab-classificacao" class="tab-content">
+                    <div class="panel">
+                        <div class="panel-title">Classificação da Liga</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Clube</th>
+                                    <th class="text-center">P</th>
+                                    <th class="text-center">J</th>
+                                    <th class="text-center">SG</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-jogos" class="tab-content" style="display: none;">
+                    <div class="panel">
+                        <div class="panel-title">
+                            <span>Rodada <span id="jogos-rodada-num">1</span></span>
+                            <button class="btn-action" style="background-color: var(--primary);" id="btn-jogar-rodada">Jogar Rodada</button>
+                        </div>
+                        <div id="lista-confrontos"></div>
+                    </div>
+                </div>
+
+                <div id="tab-elenco" class="tab-content" style="display: none;">
+                    <div class="panel">
+                        <div class="panel-title">Elenco Atual</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th class="text-center">Pos</th>
+                                    <th class="text-center">FOR</th>
+                                </tr>
+                            </thead>
+                            <tbody id="elenco-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const clubesPredefinidos = [
+            { id: 1, nome: "Flamengo", forca: 82, financas: 90000000 },
+            { id: 2, nome: "Palmeiras", forca: 81, financas: 85000000 },
+            { id: 3, nome: "Atlético MG", forca: 79, financas: 60000000 },
+            { id: 4, nome: "São Paulo", forca: 77, financas: 45000000 },
+            { id: 5, nome: "Corinthians", forca: 75, financas: 40000000 },
+            { id: 6, nome: "Grêmio", forca: 76, financas: 38000000 },
+            { id: 7, nome: "Internacional", forca: 76, financas: 42000000 },
+            { id: 8, nome: "Cruzeiro", forca: 74, financas: 35000000 }
+        ];
+
+        const nomesTecnicos = ["Dorival Júnior", "Renato Gaúcho", "Abel Ferreira", "Tite", "Rogério Ceni", "Cuca", "Fernando Diniz", "Vagner Mancini"];
+
+        let jogo = {
+            treinador: "Dorival Júnior",
+            meuTimeId: null,
+            rodadaAtual: 1,
+            clubes: [],
+            calendario: []
+        };
+
+        // 1. ALTERNAR NOMES SEM TECLADO
+        document.getElementById("btn-change-name").onclick = function() {
+            let nomeAleatorio = nomesTecnicos[Math.floor(Math.random() * nomesTecnicos.length)];
+            jogo.treinador = nomeAleatorio;
+            document.getElementById("txt-manager-name").innerText = nomeAleatorio;
+        };
+
+        // 2. CRIAR OS BOTÕES DE SELEÇÃO DIRETA DE TIME
+        const containerBotoes = document.getElementById("team-buttons-container");
+        clubesPredefinidos.forEach(clube => {
+            let btn = document.createElement("button");
+            btn.className = "team-card-btn";
+            btn.type = "button";
+            btn.id = "btn-clube-" + clube.id;
+            btn.innerHTML = clube.nome + " <span>Força: " + clube.forca + "</span>";
+            
+            btn.onclick = function() {
+                document.querySelectorAll(".team-card-btn").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                jogo.meuTimeId = clube.id;
+            };
+            containerBotoes.appendChild(btn);
+        });
+
+        // Selecionar o primeiro automaticamente para garantir que nunca comece vazio
+        containerBotoes.children[0].click();
+
+        // 3. BOTÃO INICIAR JOGO
+        document.getElementById("btn-start-game").onclick = function() {
+            if(!jogo.meuTimeId) {
+                alert("Escolha um time clicando em um dos blocos.");
+                return;
+            }
+
+            jogo.clubes = clubesPredefinidos.map(clube => ({
+                ...clube,
+                pontos: 0, jogos: 0, vitorias: 0, empates: 0, derrotas: 0, gp: 0, gc: 0, sg: 0
+            }));
+
+            gerarCalendario();
+
+            document.getElementById("setup-screen").style.display = "none";
+            document.getElementById("game-screen").style.display = "flex";
+
+            const meuClube = jogo.clubes.find(c => c.id === jogo.meuTimeId);
+            document.getElementById("hud-team-name").innerText = meuClube.nome + " (" + jogo.treinador + ")";
+            document.getElementById("hud-money").innerText = "R$ " + meuClube.financas.toLocaleString('pt-BR');
+
+            renderizarClassificacao();
+            renderizarRodadaAtual();
+            renderizarElenco(meuClube.forca);
+        };
+
+        document.getElementById("btn-jogar-rodada").onclick = jogarRodada;
+
+        function gerenciarAbas(btnId, tabId) {
+            document.getElementById(btnId).onclick = function() {
+                document.querySelectorAll(".tab-content").forEach(tab => tab.style.display = "none");
+                document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+                document.getElementById(tabId).style.display = "block";
+                this.classList.add("active");
+                if(tabId === 'tab-jogos') renderizarRodadaAtual();
+            };
+        }
+        gerenciarAbas("nav-classificacao", "tab-classificacao");
+        gerenciarAbas("nav-jogos", "tab-jogos");
+        gerenciarAbas("nav-elenco", "tab-elenco");
+
+        function gerarCalendario() {
+            let times = [...jogo.clubes];
+            let numTimes = times.length;
+            let totalRodadas = numTimes - 1;
+            let jogosPorRodada = numTimes / 2;
+            jogo.calendario = [];
+
+            for (let r = 0; r < totalRodadas; r++) {
+                let rodadaJogos = [];
+                for (let j = 0; j < jogosPorRodada; j++) {
+                    let casa = times[j];
+                    let fora = times[numTimes - 1 - j];
+                    rodadaJogos.push({ casa: casa.id, fora: fora.id, golsCasa: null, golsFora: null, jogou: false });
+                }
+                jogo.calendario.push(rodadaJogos);
+                times.splice(1, 0, times.pop());
+            }
+            document.getElementById("hud-round").innerText = "1 / " + jogo.calendario.length;
+        }
+
+        function renderizarClassificacao() {
+            let classificados = [...jogo.clubes].sort((a,b) => b.pontos - a.pontos || b.sg - a.sg);
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = "";
+            classificados.forEach((clube, index) => {
+                let tr = document.createElement("tr");
+                if(clube.id === jogo.meuTimeId) tr.className = "my-team-row";
+                tr.innerHTML = "<td>"+(index + 1)+"º</td><td>"+clube.nome+"</td><td class='text-center'>"+clube.pontos+"</td><td class='text-center'>"+clube.jogos+"</td><td class='text-center'>"+clube.sg+"</td>";
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderizarRodadaAtual() {
+            let rIdx = jogo.rodadaAtual - 1;
+            document.getElementById("jogos-rodada-num").innerText = jogo.rodadaAtual;
+            const container = document.getElementById("lista-confrontos");
+            container.innerHTML = "";
+
+            if(jogo.rodadaAtual > jogo.calendario.length) {
+                container.innerHTML = "<h3 style='text-align:center; padding: 10px; color: var(--gold);'>Fim de Campeonato!</h3>";
+                return;
+            }
+
+            jogo.calendario[rIdx].forEach(partida => {
+                let timeCasa = jogo.clubes.find(c => c.id === partida.casa);
+                let timeFora = jogo.clubes.find(c => c.id === partida.fora);
+                let gCasaStr = partida.jogou ? partida.golsCasa : "-";
+                let gForaStr = partida.jogou ? partida.golsFora : "-";
+
+                let div = document.createElement("div");
+                div.className = "match-row";
+                div.innerHTML = "<div class='match-team text-right' style='"+(timeCasa.id === jogo.meuTimeId ? 'color: var(--primary); font-weight:bold;' : '')+"'>"+timeCasa.nome+"</div><div class='match-score'>"+gCasaStr+" x "+gForaStr+"</div><div class='match-team' style='"+(timeFora.id === jogo.meuTimeId ? 'color: var(--primary); font-weight:bold;' : '')+"'>"+timeFora.nome+"</div>";
+                container.appendChild(div);
+            });
+        }
+
+        function jogarRodada() {
+            let rIdx = jogo.rodadaAtual - 1;
+            if(jogo.rodadaAtual > widget = jogo.calendario.length) return;
+
+            let rodadaPartidas = jogo.calendario[rIdx];
+            if(rodadaPartidas[0].jogou) return;
+
+            rodadaPartidas.forEach(partida => {
+                let casa = jogo.clubes.find(c => c.id === partida.casa);
+                let fora = jogo.clubes.find(c => c.id === partida.fora);
+                let golsCasa = Math.floor(Math.random() * ((casa.forca + 4) / 20));
+                let golsFora = Math.floor(Math.random() * (fora.forca / 22));
+
+                partida.golsCasa = golsCasa; partida.golsFora = golsFora; partida.jogou = true;
+                casa.jogos++; fora.jogos++;
+                casa.gp += golsCasa; casa.gc += golsFora; fora.gp += golsFora; fora.gc += golsCasa;
+                casa.sg = casa.gp - casa.gc; fora.sg = fora.gp - fora.gc;
+
+                if(golsCasa > golsFora) { casa.pontos += 3; casa.vitorias++; fora.derrotas++; }
+                else if(golsCasa < golsFora) { fora.pontos += 3; fora.vitorias++; casa.derrotas++; }
+                else { casa.pontos += 1; fora.pontos += 1; casa.empates++; fora.empates++; }
+
+                if(casa.id === jogo.meuTimeId) casa.financas += 1200000;
+            });
+
+            let meuClube = jogo.clubes.find(c => c.id === jogo.meuTimeId);
+            document.getElementById("hud-money").innerText = "R$ " + meuClube.financas.toLocaleString('pt-BR');
+            renderizarRodadaAtual(); renderizarClassificacao();
+
+            if(jogo.rodadaAtual <= jogo.calendario.length) {
+                jogo.rodadaAtual++;
+                setTimeout(() => {
+                    document.getElementById("hud-round").innerText = jogo.rodadaAtual <= jogo.calendario.length ? jogo.rodadaAtual + " / " + jogo.calendario.length : "Fim";
+                }, 500);
+            }
+        }
+
+        function renderizarElenco(forcaBase) {
+            const posicoes = ["Goleiro", "Zagueiro", "Lateral", "Meia", "Atacante"];
+            const nomes = ["Marcos", "Danilo", "Felipe", "Lucas", "Thiago"];
+            const tbody = document.getElementById("elenco-body");
+            tbody.innerHTML = "";
+            posicoes.forEach((pos, index) => {
+                let forcaJogador = Math.max(50, Math.min(99, forcaBase + (Math.floor(Math.random() * 5) - 2)));
+                let tr = document.createElement("tr");
+                tr.innerHTML = "<td>"+nomes[index]+"</td><td class='text-center'>"+pos+"</td><td class='text-center' style='font-weight:bold; color: var(--gold);'>"+forcaJogador+"</td>";
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
